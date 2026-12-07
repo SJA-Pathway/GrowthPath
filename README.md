@@ -98,6 +98,10 @@ This is separate from the internship certificate and reference letter that come 
 | Other Paths | [Cairn (WebPath)](https://webpath.sjapathway.com) · [AIPath](https://aipath.sjapathway.com) · [Lifeloop (AppPath)](https://apppath.sjapathway.com) · [PlayPath](https://playpath.sjapathway.com) |
 | Contact | info@sjapathway.com |
 
+## Deployment
+
+The live site at [growthpath.sjapathway.com](https://growthpath.sjapathway.com) is served by one shared Cloudflare Worker that hosts every SJA Pathway Path site. Its source is in [`SJA-Pathway/AIPath` → `hub/`](https://github.com/SJA-Pathway/AIPath/tree/main/hub). `npm run deploy` in `site/` builds `site/dist` locally; maintainers then deploy from the hub (`cd hub && node build.mjs && npx wrangler deploy`), which picks up this repo's `site/` build.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
