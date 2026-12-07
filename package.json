@@ -1,0 +1,21 @@
+{
+  "name": "growthpath",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open growth tooling: UTM builder, SEO analyzer, email subject scorer and funnel analytics.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./utm": "./src/utm.js",
+    "./seo": "./src/seo.js",
+    "./subject": "./src/subject.js",
+    "./funnel": "./src/funnel.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "issues": "node scripts/issues.mjs",
+    "verify": "node --test test/*.test.js && node scripts/issues.mjs --check",
+    "site": "cd site && npm run dev"
+  },
+  "engines": { "node": ">=20" }
+}
