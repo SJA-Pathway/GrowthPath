@@ -1,0 +1,955 @@
+{
+  "_comment": "Source of truth for the task board on the live site. level: good-first-issue | intermediate | advanced. track: ai | web | content | design. To claim a task, open an issue titled with its id. Set status to \"done\" in the PR that ships it, then run `npm run issues` to refresh issues.json.",
+  "features": [
+    {
+      "id": "utm",
+      "track": "web",
+      "status": "live",
+      "name": "UTM builder & link manager",
+      "module": "src/utm.js",
+      "summary": "Builds clean, convention-safe tracking links, warns about naming that would split your reports, and decodes links you already have."
+    },
+    {
+      "id": "seo",
+      "track": "web",
+      "status": "live",
+      "name": "SEO analyzer",
+      "module": "src/seo.js",
+      "summary": "Audits a page's title, description, headings, images and social tags, then lists fixes in priority order with a search result preview."
+    },
+    {
+      "id": "email",
+      "track": "content",
+      "status": "live",
+      "name": "Email campaigns & subject lines",
+      "module": "src/subject.js",
+      "summary": "Scores subject lines with a reason for every point, ranks A/B variants, and grows into a library of tested, responsive email templates."
+    },
+    {
+      "id": "analytics",
+      "track": "web",
+      "status": "live",
+      "name": "Analytics dashboard",
+      "module": "src/funnel.js",
+      "summary": "Funnel, channel and conversion reporting on a fictional 12-week dataset, with filters, a weekly trend and CSV export."
+    },
+    {
+      "id": "social",
+      "track": "web",
+      "status": "planned",
+      "name": "Social media scheduler",
+      "module": "tasks.json",
+      "summary": "A composer with per-channel limits, a content calendar and a post queue. Designed in the open, starting from the task board."
+    },
+    {
+      "id": "platform",
+      "track": "web",
+      "status": "beta",
+      "name": "Site, docs & platform",
+      "module": "site/",
+      "summary": "This live site, the contributor docs, local verify scripts and the path to a published npm package."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "GRO-001",
+      "title": "Add a 'Clear all' button to the UTM builder",
+      "body": "The UTM form starts with sample values, and people paste over them field by field. A single button that empties every field (and keeps focus in the first one) makes starting fresh quick.\n\n**Acceptance criteria**\n- A 'Clear all' button sits next to the form hint and empties all six fields\n- Focus moves to the landing page field after clearing\n- The output shows the existing 'fix these' message instead of a stale link",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-002",
+      "title": "Write a UTM naming convention guide",
+      "body": "Teams break their own reports by mixing `Email`, `e-mail` and `newsletter`. Write `docs/utm-conventions.md` explaining the lowercase-hyphen rule the builder enforces, with a table of recommended source and medium pairs.\n\n**Acceptance criteria**\n- `docs/utm-conventions.md` covers source, medium, campaign, term and content with examples\n- Includes a table of at least 12 common source/medium pairs\n- Linked from the README tools section",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-003",
+      "title": "Show a character count for the generated link",
+      "body": "Some SMS and print workflows need short links. Show the length of the generated URL under the link box and highlight it when it passes 120 characters.\n\n**Acceptance criteria**\n- Length is shown in characters under the link\n- Turns to the warning colour above 120 characters with a plain-language note\n- Covered by a small unit test for the threshold helper",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-004",
+      "title": "Add keyboard shortcut to copy the link",
+      "body": "Power users build many links in a row. Pressing Ctrl/Cmd+Enter inside the form should copy the current link and announce it to screen readers.\n\n**Acceptance criteria**\n- Ctrl+Enter and Cmd+Enter copy the link when it is valid\n- An aria-live message confirms the copy\n- Shortcut is listed in the form hint text",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-005",
+      "title": "Generate a QR code for the tagged link",
+      "body": "Print and event campaigns use QR codes, and the medium should be `qr`. Add a client-side QR generator (no external API) that renders the current link as an SVG with a download button.\n\n**Acceptance criteria**\n- QR renders as inline SVG from the current link with no network calls\n- 'Download SVG' and 'Download PNG' buttons work in Chrome, Firefox and Safari\n- Switching medium to anything else shows a hint that `qr` is the right medium for printed codes",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-006",
+      "title": "Bulk UTM builder from a CSV paste",
+      "body": "Campaign launches often need 30 links at once. Let users paste CSV rows (url, source, medium, campaign, content) and get a table of tagged links with per-row warnings.\n\n**Acceptance criteria**\n- Accepts pasted CSV with a header row; bad rows are flagged, not dropped\n- Each row shows its tagged link and warnings from `buildUtm`\n- 'Download CSV' exports the original columns plus the tagged URL",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-007",
+      "title": "Save link presets in local storage",
+      "body": "Marketers reuse the same source and medium combos every week. Let users save the current source, medium and campaign as a named preset and load it with one click.\n\n**Acceptance criteria**\n- Presets are stored in localStorage under a versioned key\n- Users can create, apply and delete presets with keyboard only\n- Storage failures (private mode) show a friendly inline message",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-008",
+      "title": "Parse and explain an existing tagged link",
+      "body": "When a report shows a weird campaign, people want to inspect the link that caused it. Add a 'Decode a link' mode that runs `parseUtm` and explains each parameter and any naming problems.\n\n**Acceptance criteria**\n- Pasting a tagged link lists every utm_ field with a one-line explanation\n- Non-standard values get the same warnings the builder gives\n- Unit tests cover links with encoded spaces and mixed case",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-009",
+      "title": "Design the link history panel",
+      "body": "The builder forgets every link you make. Design a compact history panel (last 20 links, newest first) for desktop and a 390px phone, in both themes.\n\n**Acceptance criteria**\n- Figma or annotated PNG mockups for desktop and phone, light and dark\n- Shows copy, re-open in builder and delete actions with 44px targets\n- Design notes added to `docs/design/link-history.md`",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-010",
+      "title": "Build the link history panel",
+      "body": "Implement the link history design: every successfully generated link is saved locally and can be copied or loaded back into the form.\n\n**Acceptance criteria**\n- Last 20 unique links are kept in localStorage, newest first\n- Copy, load and delete work with keyboard and screen readers\n- Empty state has an icon and a line explaining how history fills up",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-011",
+      "title": "Suggest campaign names from a brief",
+      "body": "Naming is where conventions break. Given a one-line campaign brief, suggest three convention-safe campaign slugs using an LLM behind a provider-agnostic interface, with a deterministic offline fallback.\n\n**Acceptance criteria**\n- `src/ai/campaign-names.js` exposes `suggestNames(brief, {provider})` returning three slugs\n- Every suggestion passes `slugify` unchanged and is under 40 characters\n- Offline fallback uses keyword extraction so tests run without a network or key",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-012",
+      "title": "Detect inconsistent UTM values in an exported report",
+      "body": "Analytics exports often contain `facebook`, `Facebook` and `fb` as separate sources. Cluster near-duplicate values (edit distance plus a small alias list, optionally embeddings) and propose a mapping table.\n\n**Acceptance criteria**\n- Accepts a CSV of source/medium/campaign values and returns proposed merges with a confidence\n- Known aliases (fb, ig, li) map without any model call\n- A test fixture of 50 messy values produces the expected merge groups",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-013",
+      "title": "Shortlink service on Cloudflare Workers",
+      "body": "Long UTM links look spammy in social posts. Build an optional Worker with KV that creates short codes for tagged links and records click counts, deployable with wrangler.\n\n**Acceptance criteria**\n- `worker/shortlinks` deploys with `wrangler deploy` and needs no secrets in the repo\n- POST creates a code, GET redirects with a 302 and increments a counter\n- README section explains local dev with `wrangler dev` and how to bind KV",
+      "level": "advanced",
+      "track": "web",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-014",
+      "title": "Browser extension: tag the current tab",
+      "body": "Marketers often build links for the page they're looking at. Create a small Manifest V3 extension that opens the builder pre-filled with the active tab's URL and saved presets.\n\n**Acceptance criteria**\n- Extension loads unpacked in Chrome and Firefox from `extension/`\n- Popup reuses `src/utm.js` without duplicating logic\n- No analytics or remote code; permissions limited to activeTab and storage",
+      "level": "advanced",
+      "track": "web",
+      "feature": "utm",
+      "status": "open"
+    },
+    {
+      "id": "GRO-015",
+      "title": "Check for a missing favicon",
+      "body": "Browsers and search results show the favicon next to the page title. Add a low-severity check to `analyze` that passes when the page links an icon.\n\n**Acceptance criteria**\n- New `favicon` check passes for `<link rel=\"icon\">` and `rel=\"shortcut icon\"`\n- Plain-English fix text explains what to add\n- Unit tests for both passing forms and the failing case",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-016",
+      "title": "Flag duplicate meta descriptions in one page",
+      "body": "CMS templates sometimes print the description twice with different text. Detect more than one `meta name=description` and warn about it.\n\n**Acceptance criteria**\n- Check fails when two or more description tags exist\n- Fix text tells the user which one search engines usually pick\n- Test fixture covers one, two and zero tags",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-017",
+      "title": "Write plain-English explanations for every SEO check",
+      "body": "Each failed check shows a short fix, but beginners want to know why it matters. Add a `why` sentence per check in a JSON file the site can show in a tooltip.\n\n**Acceptance criteria**\n- `src/data/seo-why.json` has one or two sentences per check id\n- Wording is jargon-free and under 40 words each\n- A test asserts every check id in `analyze` has an entry",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-018",
+      "title": "Show the pixel width of the title, not just characters",
+      "body": "Search engines cut titles by pixel width (about 580px), so 'WWWW' truncates sooner than 'iiii'. Estimate width using a character-width table for a typical sans font.\n\n**Acceptance criteria**\n- `titleWidth(text)` returns an estimate within 5% of a canvas measurement for 10 sample titles\n- The title-length check uses width when available\n- SERP preview truncates by width",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-019",
+      "title": "Heading outline view",
+      "body": "A clear heading structure helps readers and crawlers. Render the H1–H6 outline as an indented tree and flag skipped levels (an H4 straight after an H2).\n\n**Acceptance criteria**\n- Outline renders as a nested list in the output panel\n- Skipped levels are highlighted with a plain-English note\n- `extract` returns headings in document order with their level",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-020",
+      "title": "Fetch and analyze a live URL through a Worker proxy",
+      "body": "Pasting HTML is clunky. Add an optional Cloudflare Worker endpoint that fetches a public URL server-side (with a size and time limit) so the analyzer can audit it directly.\n\n**Acceptance criteria**\n- Worker rejects private IP ranges and non-http(s) schemes\n- Responses over 2 MB or 8 seconds return a friendly error\n- Site shows a URL input when the endpoint is configured, and keeps paste mode as the default",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-021",
+      "title": "Validate JSON-LD structured data",
+      "body": "Rich results depend on valid schema.org markup. Extract `application/ld+json` blocks, report parse errors, and check required fields for Article, Product, FAQPage and Organization.\n\n**Acceptance criteria**\n- Invalid JSON shows the line and column of the error\n- Missing required properties are listed per type\n- Fixtures for each of the four types, valid and invalid",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-022",
+      "title": "Check internal and external link health signals",
+      "body": "Count internal versus external links, flag empty anchors, `href=\"#\"`, and links with generic text like 'click here'.\n\n**Acceptance criteria**\n- Reports counts of internal, external and nofollow links\n- Flags anchors with generic or empty text, listing up to 10 examples\n- Unit tests cover relative URLs and protocol-relative links",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-023",
+      "title": "Design the SEO report export (PDF/print view)",
+      "body": "Freelancers send audits to clients. Design a print stylesheet layout for the SEO results: cover line, score, SERP preview and grouped fixes, in A4 and Letter.\n\n**Acceptance criteria**\n- Mockup for A4 and Letter, black-and-white friendly\n- Includes the SJA Pathway mark subtly in the footer\n- Notes on typography and page breaks in `docs/design/seo-print.md`",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-024",
+      "title": "Implement the print view for SEO reports",
+      "body": "Build the designed print layout with `@media print` so 'Print / Save as PDF' produces a clean client-ready report.\n\n**Acceptance criteria**\n- Navigation, tabs and inputs are hidden in print\n- Checks never split across pages awkwardly (break-inside rules)\n- Verified in Chrome and Firefox print preview",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-025",
+      "title": "Create an on-page SEO checklist for small businesses",
+      "body": "Many contributors and users run small sites. Write a one-page checklist (title, description, headings, images, speed, local signals) that maps each item to a check in the analyzer.\n\n**Acceptance criteria**\n- `docs/seo-checklist.md` with 15–20 items in priority order\n- Each item links to the analyzer check that covers it, or notes 'manual'\n- Reviewed for plain language and no tool-vendor promotion",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-026",
+      "title": "Rewrite suggestions for weak titles and descriptions",
+      "body": "When the title or description fails, offer two rewritten options that keep the focus keyword and fit the length limits. Use a pluggable LLM provider and a rule-based fallback.\n\n**Acceptance criteria**\n- `suggestMeta({title, description, keyword})` returns options that pass the length checks\n- Fallback works with no API key (template-based)\n- UI shows suggestions with a copy button under the failed check",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-027",
+      "title": "Keyword extraction from page copy",
+      "body": "Users don't always know the focus keyword. Extract the top candidate keyphrases from body text using TF-IDF over a small bundled background corpus.\n\n**Acceptance criteria**\n- Returns the top 5 one-to-three word phrases with scores\n- Stop words and boilerplate (nav, footer) are excluded\n- Runs in under 50 ms for a 3,000-word page in the browser",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-028",
+      "title": "Search intent classifier for a keyword",
+      "body": "Matching content to intent (informational, navigational, commercial, transactional) is core SEO. Build a small classifier with a labelled fictional dataset and an LLM fallback for low-confidence cases.\n\n**Acceptance criteria**\n- Dataset of at least 300 labelled fictional keywords in `src/data/intent.json`\n- Classifier reports accuracy on a held-out split in the test output\n- UI shows the intent and what kind of page usually ranks for it",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-029",
+      "title": "Content gap analysis between two pages",
+      "body": "Given your page and a competitor page (both pasted), find topics the competitor covers that you don't, using sentence embeddings or keyphrase overlap.\n\n**Acceptance criteria**\n- Returns a ranked list of missing subtopics with example sentences\n- Works offline with keyphrase overlap; embeddings are optional behind a provider interface\n- Never fetches competitor sites without the user pasting the content",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-030",
+      "title": "Core Web Vitals hints from page markup",
+      "body": "Some performance problems are visible in HTML alone: render-blocking scripts, images without dimensions, huge inline styles. Add a performance section with these static checks.\n\n**Acceptance criteria**\n- Detects scripts in head without async/defer, images without width/height, and inline CSS over 20 KB\n- Each finding links to a short explanation in the docs\n- Clearly labelled as hints, not a replacement for real lab or field data",
+      "level": "advanced",
+      "track": "web",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-031",
+      "title": "Sitemap and robots.txt validator",
+      "body": "Paste a robots.txt and sitemap.xml to check that important pages aren't blocked, the sitemap is valid XML, and URLs use one host and protocol.\n\n**Acceptance criteria**\n- Parses robots.txt groups and tests a list of paths against them\n- Validates sitemap XML and reports duplicate or mixed-host URLs\n- Fixtures cover wildcard rules and sitemap index files",
+      "level": "advanced",
+      "track": "web",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-032",
+      "title": "Port the SEO analyzer to TypeScript with typed results",
+      "body": "The project stack is TypeScript. Migrate `src/seo.js` to TypeScript, publish types for `analyze` results, and keep the browser build working with a lightweight build step.\n\n**Acceptance criteria**\n- `src/seo.ts` compiles with `strict` and emits ESM used by the site\n- Existing tests pass unchanged against the compiled output\n- README documents the build step and the generated types",
+      "level": "advanced",
+      "track": "web",
+      "feature": "seo",
+      "status": "open"
+    },
+    {
+      "id": "GRO-033",
+      "title": "Expand the spam trigger word list with sources",
+      "body": "The scorer's spam list is short. Research common filter triggers and expand `SPAM_WORDS` to about 60 entries, grouped by category, with a short note on where each group comes from.\n\n**Acceptance criteria**\n- List grows to 50–70 lowercase phrases grouped in comments\n- No duplicates; a test checks uniqueness\n- `docs/email-deliverability.md` explains that word lists are a heuristic, not a guarantee",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-034",
+      "title": "Show the subject line on a mock phone inbox",
+      "body": "People judge subject lines visually. Render the top-ranked subject in a simple phone inbox mock with sender, subject and preview text, using CSS only.\n\n**Acceptance criteria**\n- Inbox mock shows sender, subject and preheader truncated like a phone\n- Looks right in both themes and at 390px\n- No images required; pure HTML and CSS",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-035",
+      "title": "Warn about emoji at the start of a subject",
+      "body": "Some clients render leading emoji poorly and screen readers announce them first. Add a check that suggests moving a leading emoji to the end.\n\n**Acceptance criteria**\n- New check triggers only when the first grapheme is an emoji\n- Note text explains the accessibility reason\n- Unit test with three emoji subjects",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-036",
+      "title": "Write 20 fictional sample campaigns for the demo",
+      "body": "The demo needs varied, realistic examples. Write 20 subject + preheader pairs for fictional brands across welcome, re-engagement, launch and newsletter emails.\n\n**Acceptance criteria**\n- `src/data/sample-subjects.json` with 20 entries tagged by campaign type\n- All brands are clearly fictional\n- A 'Load another example' button cycles through them",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-037",
+      "title": "Responsive email template: welcome series",
+      "body": "Build the first template in the email library: a table-based, inline-styled welcome email that renders in major clients and supports merge variables like `{{first_name}}`.\n\n**Acceptance criteria**\n- `templates/email/welcome.html` uses tables and inline styles only\n- Merge variables are documented at the top of the file\n- Screenshot of the template at 320px and 600px added to the docs",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-038",
+      "title": "Merge-variable preview with sample contacts",
+      "body": "Templates use `{{first_name}}` and `{{company}}`. Add a preview that swaps variables using fictional sample contacts and flags variables with no value.\n\n**Acceptance criteria**\n- Preview renders a template with a chosen fictional contact\n- Missing variables are highlighted and listed\n- Supports a `{{name|there}}` fallback syntax with tests",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-039",
+      "title": "Template gallery page",
+      "body": "Collect the email templates into a gallery with thumbnails, a live preview iframe and a 'Copy HTML' button.\n\n**Acceptance criteria**\n- Gallery lists every file in `templates/email/` from a manifest\n- Preview iframe is sandboxed and resizes to 320/600px\n- Copy HTML works and announces success",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-040",
+      "title": "Design a family of three email templates",
+      "body": "Design welcome, product update and re-engagement emails that share one visual system: a type scale safe for email clients, one accent colour and generous spacing.\n\n**Acceptance criteria**\n- Mockups at 600px and 320px for all three, light background\n- Uses web-safe font stacks with a fallback note\n- Exported specs (spacing, colours, sizes) in `docs/design/email-system.md`",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-041",
+      "title": "A/B test sample size calculator",
+      "body": "Before splitting a list, marketers need to know whether the test can detect a difference. Add a calculator for open or click rate tests using a two-proportion z-test.\n\n**Acceptance criteria**\n- Inputs: baseline rate, minimum detectable lift, confidence and power\n- Output: recipients needed per variant, with a plain-English summary\n- Unit tests match a published reference table within 2%",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-042",
+      "title": "A/B test result significance checker",
+      "body": "After a send, people ask 'did B really win?'. Given sends and opens (or clicks) per variant, report the lift, confidence interval and whether the result is significant.\n\n**Acceptance criteria**\n- Shows lift, 95% interval and p-value in plain language\n- Warns when samples are too small to conclude anything\n- Shares the statistics helpers with the sample size calculator",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-043",
+      "title": "Write a subject line playbook",
+      "body": "Turn the scorer's rules into a short guide: length, specificity, personalisation, curiosity, and when to break the rules, with before/after examples.\n\n**Acceptance criteria**\n- `docs/subject-line-playbook.md` with at least 12 before/after pairs\n- Every rule references the scorer check that measures it\n- Examples use fictional brands only",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-044",
+      "title": "Generate subject line variants from an email body",
+      "body": "Writers often have the email but not the subject. Generate five subject variants from the body text with an LLM provider, then rank them with the existing scorer.\n\n**Acceptance criteria**\n- `generateSubjects(body, {provider})` returns five unique variants\n- Variants are ranked by `rankSubjects` and shown with scores\n- A deterministic fallback extracts a headline sentence when no provider is set",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-045",
+      "title": "Tone checker for marketing copy",
+      "body": "Brand voice matters. Classify a subject or paragraph as friendly, urgent, formal or salesy, and explain which words drove the result.\n\n**Acceptance criteria**\n- Returns a tone label with confidence and the top contributing words\n- Rule-based baseline ships first; model-based option behind an interface\n- Test fixtures with at least 40 labelled fictional lines",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-046",
+      "title": "Predict open-rate band from subject features",
+      "body": "Train a small model on a fictional, clearly labelled synthetic dataset to predict an open-rate band (low/medium/high) from the scorer's features, and compare it with the rule score.\n\n**Acceptance criteria**\n- Synthetic dataset generator is documented and seeded\n- Model and evaluation run with `npm run train:subjects` and report accuracy\n- Site labels the prediction 'trained on synthetic data' wherever it appears",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-047",
+      "title": "Email HTML linter",
+      "body": "Email clients break on modern CSS. Lint pasted email HTML for unsupported features (flexbox, grid, external CSS, background images in Outlook) and missing alt text.\n\n**Acceptance criteria**\n- Reports issues with the line number and the clients affected\n- Rules live in a data file so they're easy to update\n- Fixtures for each rule, plus a clean template that passes",
+      "level": "advanced",
+      "track": "web",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-048",
+      "title": "Plain-text version generator",
+      "body": "Every HTML email needs a plain-text part. Convert template HTML to readable plain text with links as footnotes and preserved list structure.\n\n**Acceptance criteria**\n- Headings, paragraphs, lists and links convert cleanly\n- Links become numbered footnotes at the end\n- Golden-file tests for all bundled templates",
+      "level": "advanced",
+      "track": "web",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-049",
+      "title": "Send test emails through a pluggable provider",
+      "body": "Let developers send a test of a template to their own address through Resend, SES or SMTP, configured only by environment variables that are never committed.\n\n**Acceptance criteria**\n- Provider interface with one working adapter and documented env var names in `.env.example`\n- Refuses to send to more than 3 addresses per run\n- No credentials in code, tests use a mock adapter",
+      "level": "advanced",
+      "track": "web",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-050",
+      "title": "Accessibility review for email copy",
+      "body": "Check email copy for readability grade, link text clarity, colour-only cues and ALL CAPS blocks, and suggest rewrites for the worst sentences.\n\n**Acceptance criteria**\n- Reports Flesch reading ease and flags sentences over 25 words\n- Detects 'click here' style links and colour-only instructions\n- Rewrite suggestions are optional and clearly marked as suggestions",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "email",
+      "status": "open"
+    },
+    {
+      "id": "GRO-051",
+      "title": "Add a 'Visits → sign-up' tile",
+      "body": "The dashboard shows visit-to-paid conversion but not the first step, which is what landing page tests move. Add a tile for visit-to-sign-up rate.\n\n**Acceptance criteria**\n- New tile shows the rate with two decimals\n- Updates with the range and channel filters\n- Tiles still wrap cleanly at 390px",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-052",
+      "title": "Format big numbers compactly on phones",
+      "body": "At 390px, numbers like 182,430 crowd the tiles. Use compact notation (182.4K) below 520px and full numbers above, with the full value in a title attribute.\n\n**Acceptance criteria**\n- Compact format uses `Intl.NumberFormat` with `notation: \"compact\"`\n- Full value available on hover/long-press and to screen readers\n- No layout shift when resizing",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-053",
+      "title": "Document the sample dataset",
+      "body": "The Tidewell numbers are fictional but follow rules. Document how `sampleData` generates them (base traffic, growth, conversion rates) so contributors can reason about the charts.\n\n**Acceptance criteria**\n- `docs/sample-data.md` explains every channel's parameters\n- States clearly that the data is synthetic\n- Includes a short guide to swapping in your own CSV",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-054",
+      "title": "Pick and validate a categorical palette for channels",
+      "body": "Multi-channel charts need five distinguishable colours that work in both themes and for colour-blind readers. Propose a palette built around the gold accent and validate it.\n\n**Acceptance criteria**\n- Five colours for light and five re-picked for dark, with contrast against each surface\n- Colour-blind simulation screenshots attached\n- Tokens added to `site/public/path.css` as CSS variables",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-055",
+      "title": "Shareable dashboard state in the URL",
+      "body": "People want to send 'last 8 weeks, paid search' to a colleague. Encode filters in the query string and restore them on load.\n\n**Acceptance criteria**\n- Changing filters updates the URL without reloading\n- Opening the URL restores the same view\n- Unknown or invalid params fall back to defaults silently",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-056",
+      "title": "Channel comparison chart",
+      "body": "Add a horizontal bar chart comparing paid sign-ups by channel, sorted, with direct labels and a hover tooltip showing conversion and CAC.\n\n**Acceptance criteria**\n- Bars sorted descending with value labels\n- Tooltip on hover and tap; keyboard focusable bars\n- Respects the active range filter",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-057",
+      "title": "Upload your own CSV",
+      "body": "Let users load their own funnel data in the same shape as the export (week, channel, visits, signups, activated, paid, spend). Data stays in the browser.\n\n**Acceptance criteria**\n- File input and drag-and-drop accept CSV up to 5 MB\n- Validation errors name the row and column in plain English\n- A 'Back to sample data' button restores Tidewell",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-058",
+      "title": "Cohort retention table",
+      "body": "Growth isn't only acquisition. Add a weekly cohort retention grid (sign-up week by weeks since sign-up) with a single-hue sequential scale and a table view.\n\n**Acceptance criteria**\n- Extend the sample data with fictional retention per cohort\n- Grid uses one hue light-to-dark, with values available on hover\n- Accessible table fallback for screen readers",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-059",
+      "title": "Date range comparison mode",
+      "body": "Add 'Compare to previous period' that overlays the previous range as a muted dashed line on the weekly chart and shows deltas on every tile.\n\n**Acceptance criteria**\n- Previous-period line is dashed and muted, never a second axis\n- Every tile shows an up/down delta with an icon and text\n- Unit tests for the comparison maths",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-060",
+      "title": "Design the empty and error states for the dashboard",
+      "body": "When an uploaded CSV is empty or broken, the dashboard needs a friendly state. Design illustrations and copy for 'no data', 'bad file' and 'loading'.\n\n**Acceptance criteria**\n- Three states designed for desktop and phone in both themes\n- Original illustrations (no stock or brand assets)\n- Copy is plain-language and tells the user what to do next",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-061",
+      "title": "Marketing mix summary: spend vs return per channel",
+      "body": "Show spend, paid sign-ups and cost per paid sign-up per channel in a sortable table with a small inline bar for CAC.\n\n**Acceptance criteria**\n- Table sorts by any column with keyboard support\n- Inline bars are proportional and labelled\n- Organic channels show 'organic' instead of a CAC",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-062",
+      "title": "Write a funnel metrics glossary",
+      "body": "Define visits, sign-up, activation, CAC, LTV, payback period and conversion in plain English, with a worked example from the Tidewell data.\n\n**Acceptance criteria**\n- `docs/glossary.md` with at least 12 terms\n- Each term has a formula and a worked example\n- Dashboard tiles link to their glossary entry",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-063",
+      "title": "Plain-English weekly insights",
+      "body": "Turn the summary into three short insight sentences ('Email converts 2.4x better than social; paid search CAC rose 12%'). Start rule-based, with an optional LLM rewrite.\n\n**Acceptance criteria**\n- Rule engine produces up to three ranked insights from `summarise` output\n- Each insight cites the numbers it uses\n- Optional LLM rewrite never changes the numbers (tested)",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-064",
+      "title": "Anomaly detection on weekly metrics",
+      "body": "Flag weeks where a channel's visits or conversions jump or drop unusually, using a robust z-score or seasonal baseline, and mark them on the chart.\n\n**Acceptance criteria**\n- Detector returns anomalies with direction and severity\n- Injected anomalies in a test fixture are all found with no more than one false positive\n- Chart marks anomalies with an icon and tooltip, not colour alone",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-065",
+      "title": "Forecast next four weeks of sign-ups",
+      "body": "Add a simple, explainable forecast (Holt linear trend or similar) with an uncertainty band, and label it clearly as a projection.\n\n**Acceptance criteria**\n- Forecast and 80% band render after the last actual week, visually distinct\n- Backtest error (MAPE) on the sample data is shown in the docs\n- Forecast code is pure and unit tested",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-066",
+      "title": "Multi-touch attribution playground",
+      "body": "Compare first-touch, last-touch, linear and time-decay attribution on a fictional set of user journeys, and show how channel credit shifts between models.\n\n**Acceptance criteria**\n- Fictional journey dataset of at least 500 paths in `src/data/journeys.json`\n- Each model is a pure function with tests\n- Side-by-side chart of credit by channel per model, with a table view",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-067",
+      "title": "Rebuild the dashboard with Chart.js behind an adapter",
+      "body": "The README stack lists Chart.js. Introduce a small chart adapter so charts can render with the current SVG code or Chart.js, then port the weekly chart.\n\n**Acceptance criteria**\n- `src/charts/` adapter with an SVG and a Chart.js implementation\n- Chart.js is loaded only when that adapter is chosen\n- Visual parity screenshots for both adapters in both themes",
+      "level": "advanced",
+      "track": "web",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-068",
+      "title": "GA4 export importer",
+      "body": "Let users import a GA4 'Traffic acquisition' CSV export and map it to the dashboard's shape, with a column mapping step for unusual exports.\n\n**Acceptance criteria**\n- Auto-detects standard GA4 export headers\n- Mapping UI lets users assign columns when detection fails\n- All processing happens client-side; documented in the privacy notes",
+      "level": "advanced",
+      "track": "web",
+      "feature": "analytics",
+      "status": "open"
+    },
+    {
+      "id": "GRO-069",
+      "title": "Write channel character limits and best practices",
+      "body": "The scheduler needs per-network rules. Document character limits, link handling and image ratios for the major networks in a data file and a short guide.\n\n**Acceptance criteria**\n- `src/data/channels.json` with limits for at least five networks, with a 'last checked' date\n- `docs/social-guidelines.md` explains each field\n- No logos or trademarks; networks referenced by name only",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-070",
+      "title": "Character counter with per-channel limits",
+      "body": "Start the scheduler with its smallest useful piece: a post composer that counts characters and shows a meter for each selected channel's limit.\n\n**Acceptance criteria**\n- Counter handles emoji and URLs the way the networks count them (documented assumptions)\n- Meter turns warning near the limit and error past it, with text not just colour\n- Unit tests for emoji and link counting",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-071",
+      "title": "Design the post composer",
+      "body": "Design the composer: text area, channel toggles, image slot, character meters and a schedule picker, for phone and desktop in both themes.\n\n**Acceptance criteria**\n- Mockups at 390px and 1440px, light and dark\n- All tap targets at least 44px\n- Spec notes in `docs/design/composer.md`",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-072",
+      "title": "Hashtag counter and duplicate detector",
+      "body": "Posts with 25 hashtags look spammy. Count hashtags, flag duplicates (case-insensitive) and suggest a sensible maximum per channel.\n\n**Acceptance criteria**\n- Detects hashtags with Unicode letters and numbers\n- Duplicates are listed once each\n- Per-channel recommendation comes from `channels.json`",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-073",
+      "title": "Content calendar month view",
+      "body": "Build a month calendar that shows scheduled posts as chips per day, stored locally, with drag to reschedule on desktop and a list view on phones.\n\n**Acceptance criteria**\n- Month grid on desktop, agenda list below 640px\n- Drag-and-drop to move a post, plus a keyboard 'Move to date' action\n- Data persists in localStorage with a versioned schema",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-074",
+      "title": "Post queue with time zones",
+      "body": "Teams post across time zones. Store scheduled times in UTC, display them in the user's zone, and let the user preview the time in up to three other zones.\n\n**Acceptance criteria**\n- Times stored as ISO UTC strings\n- Preview of the same slot in chosen zones using `Intl`\n- Tests cover a daylight-saving transition",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-075",
+      "title": "Link preview card mock",
+      "body": "Show how a link will look when shared: fetch nothing, but render title, description and image from Open Graph tags the user pastes or that the SEO analyzer extracted.\n\n**Acceptance criteria**\n- Reuses `extract` from the SEO module\n- Shows a warning when og:image or og:title is missing\n- Card renders in both themes and at 390px",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-076",
+      "title": "Best time to post heatmap (fictional data)",
+      "body": "Visualise engagement by weekday and hour from a fictional dataset as a single-hue heatmap, with hover values and a table fallback.\n\n**Acceptance criteria**\n- Bundled fictional engagement data clearly labelled as sample\n- Sequential single-hue scale with a legend\n- Keyboard focusable cells with exact values announced",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-077",
+      "title": "Write a 4-week sample content plan",
+      "body": "Contributors need realistic data to build against. Write a fictional four-week content plan for Tidewell: 3 posts a week across two channels, with goals and UTM campaigns.\n\n**Acceptance criteria**\n- `src/data/sample-plan.json` with 24 posts, dates, channels, copy and UTM fields\n- Every link is built with the project's UTM conventions\n- Copy is original and brand-safe",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-078",
+      "title": "Repurpose a blog post into social posts",
+      "body": "Generate three short posts per channel from a pasted article, respecting each channel's limits, then run them through the character counter.\n\n**Acceptance criteria**\n- Returns posts that all fit their channel limits\n- Provider interface with a deterministic extractive fallback\n- UI lets users edit before adding to the queue",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-079",
+      "title": "Hashtag suggestions from post text",
+      "body": "Suggest up to five relevant hashtags from post text using keyphrase extraction, with an optional model-based mode.\n\n**Acceptance criteria**\n- Suggestions avoid duplicates of hashtags already in the post\n- Extractive mode works offline and is tested\n- Users add a suggestion with one click",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-080",
+      "title": "Post approval workflow (local)",
+      "body": "Small teams want a second pair of eyes. Add draft, needs-review and approved states to queued posts, with filters and a reviewer note.\n\n**Acceptance criteria**\n- State changes are logged on the post with a timestamp\n- Filters for each state in the queue\n- Only approved posts appear in the iCal export",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-081",
+      "title": "Export the queue as an iCal feed",
+      "body": "Let teams see scheduled posts in their calendar app by exporting the queue as an `.ics` file with one event per post.\n\n**Acceptance criteria**\n- Valid iCalendar output that imports into common calendar apps\n- Each event includes the channel, copy preview and link\n- Tests validate the generated file structure",
+      "level": "advanced",
+      "track": "web",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-082",
+      "title": "Scheduler API on Workers with D1",
+      "body": "Move the queue from localStorage to an optional backend: a Worker with D1 storing posts, with simple token auth configured through environment variables.\n\n**Acceptance criteria**\n- CRUD endpoints for posts with input validation\n- Migrations live in `worker/scheduler/migrations`\n- No secrets in the repo; `.env.example` lists the variable names",
+      "level": "advanced",
+      "track": "web",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-083",
+      "title": "Publishing adapter interface",
+      "body": "Define a clean adapter interface for publishing to networks, with a 'dry run' adapter that logs what would be sent. Real adapters come later behind this contract.\n\n**Acceptance criteria**\n- `publish(post, {adapter})` contract documented with types\n- Dry-run adapter records payloads for tests\n- Retry and rate-limit behaviour specified in the docs",
+      "level": "advanced",
+      "track": "web",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-084",
+      "title": "Caption alt-text generator for images",
+      "body": "Accessible posts need alt text. Given an uploaded image, generate a draft alt text with a vision model behind a provider interface, always editable before use.\n\n**Acceptance criteria**\n- Images are processed only after explicit user action\n- Draft alt text is under 125 characters by default\n- Clear note that the user should review the text; works with no provider by prompting for manual alt text",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-085",
+      "title": "Engagement prediction experiment",
+      "body": "Using a synthetic, documented dataset, explore which post features (length, hashtags, time, media) predict engagement, and present the results as an honest notebook-style page.\n\n**Acceptance criteria**\n- Seeded synthetic data generator and analysis script\n- Results page states limitations and that data is synthetic\n- Feature importance chart with a table view",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-086",
+      "title": "Design system pass for the scheduler",
+      "body": "Once the composer, calendar and queue exist, audit them for consistency: spacing, states, focus rings and motion, and produce a short spec of fixes.\n\n**Acceptance criteria**\n- Audit doc with screenshots in both themes\n- At least 10 concrete fixes, each with before/after\n- Motion guidance respects reduced-motion",
+      "level": "advanced",
+      "track": "design",
+      "feature": "social",
+      "status": "open"
+    },
+    {
+      "id": "GRO-087",
+      "title": "Add a 'Back to top' button on long pages",
+      "body": "The task board makes the page long on phones. Add a small back-to-top button that appears after scrolling past the demo.\n\n**Acceptance criteria**\n- Button appears after 1200px of scroll and is keyboard reachable\n- Smooth scroll unless reduced motion is on\n- 44px tap target and visible focus ring",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-088",
+      "title": "Write CONTRIBUTING.md",
+      "body": "Turn the five steps on the site into a full contributing guide: branching, commit style, running tests, updating `tasks.json`, and how reviews work.\n\n**Acceptance criteria**\n- `CONTRIBUTING.md` at the repo root, linked from the README\n- Explains how to regenerate `issues.json` with `npm run issues`\n- Friendly, plain-language tone",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-089",
+      "title": "Deep link to a demo tool",
+      "body": "Let people share a link straight to a tool, like `?tool=seo`. The site already reads the param; update the URL when tabs change so the address bar is shareable.\n\n**Acceptance criteria**\n- Switching tabs updates `?tool=` with `history.replaceState`\n- Back button behaviour is unchanged\n- Works for all four tools",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-090",
+      "title": "Local verify script",
+      "body": "There is no CI in this repo by design. Add `scripts/verify.sh` that runs the tests, checks `tasks.json` and `issues.json` are in sync, and builds the site.\n\n**Acceptance criteria**\n- `npm run verify` runs all checks and exits non-zero on failure\n- Documented in CONTRIBUTING.md as the pre-PR step\n- Runs in under 10 seconds on a laptop",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-091",
+      "title": "Lighthouse budget check script",
+      "body": "Keep the site fast. Add a script that runs Lighthouse locally against `wrangler dev` and fails if performance or accessibility drop below 95.\n\n**Acceptance criteria**\n- `npm run lighthouse` starts the dev server, runs the audit, and stops it\n- Thresholds configurable in one file\n- Results summary printed to the terminal",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-092",
+      "title": "Open Graph image template",
+      "body": "Design a reusable 1200×630 social image template for GrowthPath pages: title, short line and the growth-curve motif, in a way that can be generated from HTML.\n\n**Acceptance criteria**\n- Template file plus two example renders\n- Text stays legible at small preview sizes\n- Uses only original artwork and the SJA Pathway mark",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-093",
+      "title": "Accessibility audit and fixes for the demo",
+      "body": "Run axe and a manual keyboard pass over all four tools and fix what you find: tab order, labels, live regions and focus after actions.\n\n**Acceptance criteria**\n- axe reports zero serious or critical issues on the page\n- Every tool is fully usable by keyboard\n- Findings and fixes summarised in the PR description",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-094",
+      "title": "Write a 'Growth tooling 101' tutorial",
+      "body": "Write a tutorial that walks a newcomer through tagging a campaign, auditing its landing page and reading the funnel, using the live tools.\n\n**Acceptance criteria**\n- `docs/tutorial.md` with screenshots from the live site\n- Takes about 15 minutes to follow\n- Ends with three good first issues to try",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-095",
+      "title": "Publish the toolkit as an npm package",
+      "body": "Make `src/` usable in other projects: package metadata, exports map, a changelog and a dry-run publish check. Publishing itself is done by the maintainer.\n\n**Acceptance criteria**\n- `npm pack` produces a package with only `src/`, README and LICENSE\n- Exports map covers every module\n- CHANGELOG.md started with the current version",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-096",
+      "title": "Migrate the site to Next.js static export",
+      "body": "The README stack is Next.js. Port the static site to a Next.js app with static export, keeping the same design, URLs and zero client-side tracking.\n\n**Acceptance criteria**\n- `next build` produces a static export deployable with the existing wrangler config\n- Visual parity screenshots at 390px and 1440px in both themes\n- Lighthouse performance stays at 95 or above",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-097",
+      "title": "Internationalise the site copy",
+      "body": "Move all site strings into a locale file and add one additional language, with the language picker remembering the choice.\n\n**Acceptance criteria**\n- All visible strings come from `site/public/i18n/en.json`\n- One more complete locale contributed by a fluent speaker\n- `lang` attribute and number formatting follow the chosen locale",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-098",
+      "title": "Visual regression snapshots",
+      "body": "Add a Playwright script that screenshots key sections at 390px and 1440px in both themes and diffs them against committed baselines.\n\n**Acceptance criteria**\n- `npm run snapshots` creates and compares screenshots locally\n- Diff threshold configurable; diffs saved as images\n- Documented how to update baselines intentionally",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-099",
+      "title": "Task recommender for new contributors",
+      "body": "Help newcomers pick a task: ask three questions (skills, time, interests) and rank open tasks from `tasks.json` with a transparent scoring function.\n\n**Acceptance criteria**\n- Scoring uses track, level and keyword overlap, and explains each recommendation\n- Works fully client-side\n- Unit tests for the ranking with fixture tasks",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "GRO-100",
+      "title": "Semantic search over the task board",
+      "body": "Keyword search misses synonyms ('newsletter' vs 'email'). Add optional semantic search using small precomputed embeddings shipped as a static file.\n\n**Acceptance criteria**\n- Build script computes embeddings for every task into `site/public/data/task-vectors.json`\n- Search falls back to keyword matching when vectors are missing\n- Results appear in under 100 ms on a mid-range phone",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "platform",
+      "status": "open"
+    }
+  ]
+}
