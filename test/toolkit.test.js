@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildUtm, parseUtm, slugify } from "../src/utm.js";
+import { buildUtm, isCopyShortcut, parseUtm, slugify } from "../src/utm.js";
 import { analyze, extract, serpPreview } from "../src/seo.js";
 import { rankSubjects, scoreSubject } from "../src/subject.js";
 import { sampleData, summarise, toCsv } from "../src/funnel.js";
@@ -25,6 +25,16 @@ test("buildUtm reports missing required fields and bad URLs", () => {
   const r = buildUtm({ url: "example.com", source: "a" });
   assert.equal(r.ok, false);
   assert.equal(r.errors.length, 2);
+});
+
+test("isCopyShortcut matches Ctrl+Enter and Cmd+Enter only", () => {
+  assert.equal(isCopyShortcut({ key: "Enter", ctrlKey: true }), true);
+  assert.equal(isCopyShortcut({ key: "Enter", metaKey: true }), true);
+  assert.equal(isCopyShortcut({ key: "Enter" }), false, "plain Enter still submits the form");
+  assert.equal(isCopyShortcut({ key: "c", ctrlKey: true }), false);
+  assert.equal(isCopyShortcut({ key: "Enter", ctrlKey: true, shiftKey: true }), false);
+  assert.equal(isCopyShortcut({ key: "Enter", metaKey: true, altKey: true }), false);
+  assert.equal(isCopyShortcut({ key: "Enter", ctrlKey: true, repeat: true }), false, "holding the keys copies once");
 });
 
 const GOOD = `<html lang="en"><head><title>Tidewell notes: fast, private note taking app</title>

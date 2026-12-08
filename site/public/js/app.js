@@ -1,5 +1,5 @@
 // Live demo: the four GrowthPath tools, wired to the toolkit in src/ (copied to /js/lib at build time).
-import { buildUtm } from "./lib/utm.js";
+import { buildUtm, isCopyShortcut } from "./lib/utm.js";
 import { analyze, serpPreview } from "./lib/seo.js";
 import { rankSubjects } from "./lib/subject.js";
 import { CHANNELS, sampleData, summarise, toCsv } from "./lib/funnel.js";
@@ -9,7 +9,12 @@ const REPO = "https://github.com/SJA-Pathway/GrowthPath";
 const $ = (s) => document.querySelector(s);
 const pct = (x, d = 1) => `${(x * 100).toFixed(d)}%`;
 const num = (x) => Math.round(x).toLocaleString("en-US");
-const debounce = (fn, ms = 160) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const debounce = (fn, ms = 160) => {
+  let t = null, args;
+  const run = (...a) => { args = a; clearTimeout(t); t = setTimeout(() => { t = null; fn(...args); }, ms); };
+  run.flush = () => { if (t === null) return; clearTimeout(t); t = null; fn(...args); };
+  return run;
+};
 
 // ------------------------------------------------------------------ Tabs
 const rendered = {};
@@ -20,9 +25,14 @@ function selectTool(tool) {
 }
 
 // ------------------------------------------------------------------ UTM builder
+let utmUrl = "";
+let statusTimer;
+const updateUtm = debounce(runUtm);
+
 function runUtm() {
   const data = Object.fromEntries(new FormData($("#utm-form")));
   const r = buildUtm(data);
+  utmUrl = r.url;
   const msgs = [...r.errors.map((m) => `<li class="err">${esc(m)}</li>`), ...r.warnings.map((m) => `<li>${esc(m)}</li>`)];
   if (!r.ok) {
     $("#utm-out").innerHTML = `<p class="out-h">Fix these to get your link</p><ul class="msgs">${msgs.join("")}</ul>`;
@@ -36,10 +46,30 @@ function runUtm() {
     <div class="out-actions"><button class="btn primary small" type="button" id="utm-copy">Copy link</button><a class="btn small" href="${esc(r.url)}" target="_blank" rel="noopener">Open in a new tab</a></div>
     <dl class="kv">${Object.entries(r.params).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
     ${msgs.length ? `<ul class="msgs">${msgs.join("")}</ul>` : `<ul class="msgs"><li class="ok">Clean link. Every field follows the naming convention.</li></ul>`}`;
-  $("#utm-copy").addEventListener("click", async (e) => {
-    try { await navigator.clipboard.writeText(r.url); e.target.textContent = "Copied"; } catch { e.target.textContent = "Select the link to copy"; }
-    setTimeout(() => (e.target.textContent = "Copy link"), 1600);
-  });
+  $("#utm-copy").addEventListener("click", () => copyUtm(r.url));
+}
+
+async function copyUtm(url) {
+  const btn = $("#utm-copy");
+  try { await navigator.clipboard.writeText(url); btn.textContent = "Copied"; announce("Link copied to the clipboard."); }
+  catch { btn.textContent = "Select the link to copy"; announce("Couldn't copy the link. Select it and copy it yourself."); }
+  setTimeout(() => (btn.textContent = "Copy link"), 1600);
+}
+
+// Cleared first so screen readers repeat the message when the same link is copied twice.
+function announce(msg) {
+  const el = $("#utm-status");
+  el.textContent = "";
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => (el.textContent = msg), 100);
+}
+
+function onUtmKeydown(e) {
+  if (!isCopyShortcut(e)) return;
+  e.preventDefault();
+  updateUtm.flush();
+  if (utmUrl) copyUtm(utmUrl);
+  else announce("No link to copy yet. Fix the fields listed first.");
 }
 
 // ------------------------------------------------------------------ SEO analyzer
@@ -173,7 +203,8 @@ $("#seo-html").value = SAMPLE_HTML;
 $("#subj").value = SAMPLE_SUBJECTS;
 $("#fn-channel").insertAdjacentHTML("beforeend", CHANNELS.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join(""));
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => selectTool(b.dataset.tool)));
-$("#utm-form").addEventListener("input", debounce(runUtm));
+$("#utm-form").addEventListener("input", updateUtm);
+$("#utm-form").addEventListener("keydown", onUtmKeydown);
 $("#utm-form").addEventListener("submit", (e) => { e.preventDefault(); runUtm(); });
 $("#seo-run").addEventListener("click", runSeo);
 $("#seo-reset").addEventListener("click", () => { $("#seo-html").value = SAMPLE_HTML; $("#seo-kw").value = "note taking app"; runSeo(); });
