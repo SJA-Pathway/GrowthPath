@@ -62,6 +62,14 @@ export function buildUtm(input) {
   return { ok: errors.length === 0, url: errors.length ? "" : url, params, warnings, errors };
 }
 
+/**
+ * True for Ctrl+Enter or Cmd+Enter, the builder's copy-link shortcut. Other modifiers and key repeats don't count.
+ * @param {{key: string, ctrlKey?: boolean, metaKey?: boolean, altKey?: boolean, shiftKey?: boolean, repeat?: boolean}} e a KeyboardEvent
+ */
+export function isCopyShortcut(e) {
+  return e.key === "Enter" && !(e.altKey || e.shiftKey || e.repeat) && !!(e.ctrlKey || e.metaKey);
+}
+
 /** Read the UTM fields back out of a tagged link. */
 export function parseUtm(url) {
   try {

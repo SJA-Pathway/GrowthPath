@@ -28,15 +28,6 @@
     ]
   },
   {
-    "title": "[GRO-004] Add keyboard shortcut to copy the link",
-    "body": "Power users build many links in a row. Pressing Ctrl/Cmd+Enter inside the form should copy the current link and announce it to screen readers.\n\n**Acceptance criteria**\n- Ctrl+Enter and Cmd+Enter copy the link when it is valid\n- An aria-live message confirms the copy\n- Shortcut is listed in the form hint text\n\n---\n**Area:** UTM builder & link manager · **Level:** good-first-issue · **Track:** web\n\nComment on this issue to claim it, then branch as `feat/gro-004-short-name`. Mark the task done in `tasks.json` in the same PR.",
-    "labels": [
-      "good first issue",
-      "difficulty:beginner",
-      "web"
-    ]
-  },
-  {
     "title": "[GRO-005] Generate a QR code for the tagged link",
     "body": "Print and event campaigns use QR codes, and the medium should be `qr`. Add a client-side QR generator (no external API) that renders the current link as an SVG with a download button.\n\n**Acceptance criteria**\n- QR renders as inline SVG from the current link with no network calls\n- 'Download SVG' and 'Download PNG' buttons work in Chrome, Firefox and Safari\n- Switching medium to anything else shows a hint that `qr` is the right medium for printed codes\n\n---\n**Area:** UTM builder & link manager · **Level:** intermediate · **Track:** web\n\nComment on this issue to claim it, then branch as `feat/gro-005-short-name`. Mark the task done in `tasks.json` in the same PR.",
     "labels": [
