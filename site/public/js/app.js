@@ -16,6 +16,7 @@ const rendered = {};
 function selectTool(tool) {
   document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tool === tool)));
   document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.id !== `panel-${tool}`));
+  const url = new URL(location.href); url.searchParams.set("tool", tool); history.replaceState(null, "", url);
   if (!rendered[tool]) { rendered[tool] = true; RUN[tool](); }
 }
 
