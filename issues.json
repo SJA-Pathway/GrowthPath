@@ -761,15 +761,6 @@
     ]
   },
   {
-    "title": "[GRO-089] Deep link to a demo tool",
-    "body": "Let people share a link straight to a tool, like `?tool=seo`. The site already reads the param; update the URL when tabs change so the address bar is shareable.\n\n**Acceptance criteria**\n- Switching tabs updates `?tool=` with `history.replaceState`\n- Back button behaviour is unchanged\n- Works for all four tools\n\n---\n**Area:** Site, docs & platform · **Level:** good-first-issue · **Track:** web\n\nComment on this issue to claim it, then branch as `feat/gro-089-short-name`. Mark the task done in `tasks.json` in the same PR.",
-    "labels": [
-      "good first issue",
-      "difficulty:beginner",
-      "web"
-    ]
-  },
-  {
     "title": "[GRO-090] Local verify script",
     "body": "There is no CI in this repo by design. Add `scripts/verify.sh` that runs the tests, checks `tasks.json` and `issues.json` are in sync, and builds the site.\n\n**Acceptance criteria**\n- `npm run verify` runs all checks and exits non-zero on failure\n- Documented in CONTRIBUTING.md as the pre-PR step\n- Runs in under 10 seconds on a laptop\n\n---\n**Area:** Site, docs & platform · **Level:** intermediate · **Track:** web\n\nComment on this issue to claim it, then branch as `feat/gro-090-short-name`. Mark the task done in `tasks.json` in the same PR.",
     "labels": [
